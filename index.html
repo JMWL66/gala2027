@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 年会</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  /* 1u = 舞台宽度的 1%（按 16:9 适配任意屏幕） */
+  --u: min(1vw, 1.7778vh);
+  color-scheme: dark;
+  --bg:#050913;
+  --ink:#f7f0e3;
+  --mute:rgba(247,240,227,.64);
+  --faint:rgba(247,240,227,.16);
+  --gold-a:#fff3cf; --gold-b:#ecc46f; --gold-c:#b7832c;
+  --accent:#ecc46f;
+  --serif:"Songti SC","STSongti-SC-Bold","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --latin:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{cursor:default;user-select:none}
+body.idle,body.idle *{cursor:none!important}
+
+/* ---------- 背景（图片在 bg 文件夹）：每一页都是同一张完整背景图 ----------
+   clean.jpg + t-*.png 叠起来 = 原图（bg/原图.jpg）。文字单独一层，是为了能做入场动画和标题扫光
+   t-*.png   = 背景图上的文字（黑底，用“相加”方式叠加，黑色部分不显示）
+   gold.jpg  = 金色部分，用来做流光 */
+.bg{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+.scene{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);opacity:0;transition:opacity 1.4s ease;
+  container-type:size}   /* 里面的字用 cqw（= 背景图宽度的 1%）做单位，和背景图严丝合缝 */
+.scene.ready{opacity:1}
+.kb{position:absolute;inset:0;animation:kb 50s ease-in-out infinite alternate;will-change:transform}   /* 缓慢推拉镜头 */
+@keyframes kb{from{transform:scale(1.015)}to{transform:scale(1.05) translate(-.8%,-.5%)}}
+.kb img,.kb canvas{position:absolute;display:block}
+.kb .layer{inset:0;width:100%;height:100%}
+.add{mix-blend-mode:screen;mix-blend-mode:plus-lighter}
+.sweep{-webkit-mask-image:linear-gradient(115deg,transparent 42%,#000 50%,transparent 58%);mask-image:linear-gradient(115deg,transparent 42%,#000 50%,transparent 58%);
+  -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0}
+.flow{opacity:.75;animation:sweep 11s linear infinite 1.5s}                          /* 金羊、飘带、祥云上扫过的流光 */
+@keyframes sweep{0%{-webkit-mask-position:100% 0;mask-position:100% 0}62%,100%{-webkit-mask-position:0% 0;mask-position:0% 0}}
+.moon{position:absolute;left:85.8%;top:71%;width:26%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle,rgba(255,226,160,.42) 0%,rgba(255,206,130,.16) 22%,rgba(255,190,110,.05) 45%,transparent 68%);
+  mix-blend-mode:screen;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+.mist{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at center,rgba(205,218,240,.14),transparent 70%)}
+.mist.m1{left:56%;top:69%;width:50%;height:17%;animation:mist1 38s ease-in-out infinite alternate}
+.mist.m2{left:-8%;top:75%;width:46%;height:15%;animation:mist2 46s ease-in-out infinite alternate}
+@keyframes mist1{from{transform:translateX(-8%)}to{transform:translateX(12%)}}
+@keyframes mist2{from{transform:translateX(10%)}to{transform:translateX(-6%)}}
+#sparks{inset:0;width:100%;height:100%}
+
+/* 背景图上的文字：打开网页时分段浮现一次，之后一直在 */
+.ct{opacity:0;transform:translateY(2.4vh) scale(.985);filter:blur(10px)}
+body.art-on .ct{opacity:1;transform:none;filter:blur(0);
+  transition:opacity 1.2s ease,transform 1.5s cubic-bezier(.2,.8,.2,1),filter 1.2s ease;transition-delay:calc(var(--i) * 170ms + 200ms)}
+.ct.shine{animation:sweep 6.5s linear infinite 2.4s}                                   /* 主标题上扫过的高光 */
+body.art-on .ct.shine{opacity:.9}
+
+/* ---------- 后面的环节：图中间的标题“同心聚力…”和副标题换成本环节的名字 ----------
+   2027、祥云纹、公司名保留；环节名用同样的金色大字，放在原标题的位置，下面配一条金色光带 */
+body.art-on.inner .ct.t-main{opacity:0;transform:translateY(-1vh) scale(.99);filter:blur(10px);
+  transition:opacity .7s ease,transform .8s ease,filter .7s ease;transition-delay:0s}
+.mid{position:absolute;inset:0;pointer-events:none;transition:opacity .6s ease}
+.mid-item{position:absolute;inset:0}
+.mid-item.out{animation:mid-out .6s ease both}
+@keyframes mid-out{to{opacity:0;filter:blur(10px)}}
+.mt-wrap{position:absolute;left:50%;top:37.4%;transform:translate(-50%,-50%);white-space:nowrap;
+  filter:drop-shadow(0 .35cqw .6cqw rgba(0,0,0,.6)) drop-shadow(0 0 2.2cqw rgba(236,196,111,.28))}
+.mt{display:block;font-family:var(--serif);font-weight:900;line-height:1.15;font-size:calc(var(--fs,7) * 1cqw);letter-spacing:.12em;margin-right:-.12em;
+  background-image:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%),
+                   linear-gradient(180deg,#fffaf0 0%,#f8e7bf 28%,#e6bd6c 58%,#a8762c 100%);
+  background-size:260% 100%,100% 100%;background-repeat:no-repeat;background-position:130% 0,0 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:mt-in 1.1s cubic-bezier(.2,.8,.2,1) both .15s,mt-shine 6.5s linear infinite 1.6s}
+.mt.wide{letter-spacing:.32em;margin-right:-.32em}                                     /* 两三个字的名字拉开一点 */
+@keyframes mt-in{from{opacity:0;transform:translateY(2cqw) scale(.96);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes mt-shine{0%{background-position:130% 0,0 0}55%,100%{background-position:-30% 0,0 0}}
+.ms{position:absolute;left:50%;top:55.6%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2.2cqw;white-space:nowrap;
+  font-size:calc(var(--ss,2.2) * 1cqw);letter-spacing:.42em;color:#f5e6c4;text-shadow:0 0 .6em rgba(3,6,16,.9);
+  animation:ms-in 1s cubic-bezier(.2,.8,.2,1) both .35s}
+.ms::before,.ms::after{content:'';width:13.5cqw;height:1px;background:linear-gradient(90deg,transparent,rgba(236,196,111,.85))}
+.ms::after{background:linear-gradient(270deg,transparent,rgba(236,196,111,.85))}
+.ms span{margin-right:-.42em}
+.ms em{font-style:normal;color:var(--gold-b)}
+@keyframes ms-in{from{opacity:0;filter:blur(8px)}}
+/* 环节名下面的金色光带（照着原图的光带描的）+ 沿着光带流动的一道光 + 中间的光点 */
+.mid-wave{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity .9s ease}
+body.art-on.inner .mid-wave{opacity:1;transition-delay:.25s}
+.w-glow{fill:none;stroke:url(#wv);stroke-width:7;opacity:.5;filter:url(#wblur)}
+.w-line{fill:none;stroke:url(#wv);stroke-width:1.8;stroke-linecap:round}
+.w-run{fill:none;stroke:#fff6dc;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:70 1000;stroke-dashoffset:1070;filter:url(#wblur);
+  animation:wrun 6s cubic-bezier(.45,0,.55,1) infinite 1s}
+@keyframes wrun{to{stroke-dashoffset:0}}
+.w-flare{fill:#fff3d0;opacity:.75;filter:url(#wblur)}
+.w-flare2{fill:url(#wfl);transform-box:fill-box;transform-origin:center;animation:wflare 4.5s ease-in-out infinite}
+@keyframes wflare{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.12)}}
+
+.glow{position:absolute;border-radius:50%;color:var(--accent);
+  background:radial-gradient(circle, currentColor 0%, transparent 68%);
+  opacity:.12;mix-blend-mode:screen;transition:color 1.6s ease;will-change:transform}
+.glow.g1{width:70vmax;height:70vmax;left:-20vmax;top:-25vmax;animation:drift1 26s ease-in-out infinite alternate}
+.glow.g2{width:60vmax;height:60vmax;right:-22vmax;bottom:-28vmax;opacity:.09;animation:drift2 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(12vmax,8vmax) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-10vmax,-6vmax) scale(1.15)}}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center, transparent 60%, rgba(2,4,10,.5) 100%)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* ---------- 顶栏（右上角：伴奏 / 视频状态 + 页码） ---------- */
+.topbar{position:fixed;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*3.4);
+  display:flex;justify-content:flex-end;align-items:center;font-size:calc(var(--u)*1.15);letter-spacing:.3em;color:var(--mute);pointer-events:none;
+  text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.6)}
+
+/* ---------- 实时时钟（每一页都显示；位置在 EVENT.clock 里选：左上角 / 顶部居中） ---------- */
+.clock-card{position:fixed;left:calc(var(--u)*4);top:calc(var(--u)*3.2);pointer-events:none;
+  display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*.75);
+  opacity:0;transform:translate(var(--tx,0),-1.5vh);filter:blur(6px)}
+body.art-on .clock-card{opacity:1;transform:translate(var(--tx,0),0);filter:blur(0);
+  transition:opacity 1.2s ease 1.1s,transform 1.4s cubic-bezier(.2,.8,.2,1) 1.1s,filter 1.2s ease 1.1s}
+.clk-time{display:flex;align-items:baseline;font-family:var(--latin);line-height:1;filter:drop-shadow(0 0 1.6vh rgba(236,196,111,.3))}
+.clk-time .d{display:inline-block;width:.62em;text-align:center;font-size:calc(var(--u)*4.4);
+  background:linear-gradient(180deg,var(--gold-a) 12%,var(--gold-b) 58%,var(--gold-c) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.clk-time .colon{font-size:calc(var(--u)*3.4);color:var(--gold-b);margin:0 .04em;transform:translateY(-.1em);animation:blink 2s ease-in-out infinite}
+.clk-time .sec{display:inline-flex;margin-left:calc(var(--u)*.8)}
+.clk-time .sec .d{font-size:calc(var(--u)*1.9)}
+.clk-time .d.flip{animation:flip-in .55s cubic-bezier(.2,.8,.2,1)}               /* 数字变化时从上方落下 */
+@keyframes flip-in{from{opacity:0;transform:translateY(-.4em);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes blink{50%{opacity:.3}}
+.clk-rule{width:100%;height:1px;background:linear-gradient(90deg,rgba(236,196,111,.8),rgba(236,196,111,0))}
+.clk-date{font-size:calc(var(--u)*1.2);letter-spacing:.3em;color:var(--ink);opacity:.85;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.clk-date b{font-family:var(--latin);font-weight:400;letter-spacing:.14em;color:var(--gold-a);margin-right:.8em}
+/* 顶部居中版：数字小一号，日期两边配细线（呼应背景图上“—— 2027 ——”的样式），整体在 2027 上方，不压字 */
+body.clock-center .clock-card{left:50%;--tx:-50%;top:calc(var(--u)*2.6);align-items:center;gap:calc(var(--u)*.6)}
+body.clock-center .clk-time .d{font-size:calc(var(--u)*3.6)}
+body.clock-center .clk-time .colon{font-size:calc(var(--u)*2.8)}
+body.clock-center .clk-time .sec .d{font-size:calc(var(--u)*1.6)}
+body.clock-center .clk-rule{display:none}
+body.clock-center .clk-date{display:flex;align-items:center;gap:calc(var(--u)*1)}
+body.clock-center .clk-date::before,body.clock-center .clk-date::after{content:'';width:calc(var(--u)*5);height:1px;background:linear-gradient(90deg,transparent,rgba(236,196,111,.8))}
+body.clock-center .clk-date::after{background:linear-gradient(270deg,transparent,rgba(236,196,111,.8))}
+.top-right{display:flex;align-items:center;gap:calc(var(--u)*1.6)}
+.music{font-size:.95em;letter-spacing:.12em;color:var(--accent);opacity:0;transition:opacity .4s,color 1s;white-space:nowrap}
+.music.show{opacity:.85}
+.music .t{font-family:var(--latin);letter-spacing:.06em;margin-left:.5em}
+.music.playing::before{content:'';display:inline-block;width:.55em;height:.55em;border-radius:50%;background:currentColor;margin-right:.6em;vertical-align:.05em;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.counter{font-family:var(--latin);letter-spacing:.12em;font-size:1.2em}
+.counter b{color:var(--ink);font-weight:400}
+.vstat{font-size:.95em;letter-spacing:.12em;color:var(--gold-a);opacity:0;transition:opacity .4s;white-space:nowrap}
+.vstat.show{opacity:.85}
+.progress{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-c),var(--gold-a));transition:width .8s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px rgba(236,196,111,.6)}
+
+/* ---------- 每一页：只有背景图 + 左上角时钟（节目信息不上屏，和去年 PPT 一样） ---------- */
+.stage{position:fixed;inset:0;pointer-events:none}
+.slide{position:absolute;inset:0}
+.slide.out{animation:out .5s ease both}
+@keyframes out{to{opacity:0;filter:blur(8px)}}
+
+/* ---------- 节目视频：按 P 或点画面中间才播放，全屏盖住一切，播完淡出回到背景 ---------- */
+.player{position:fixed;inset:0;z-index:25;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.player.on{opacity:1;pointer-events:auto}
+.player video{display:block;width:100%;height:100%;object-fit:contain}
+
+/* 左下角 = 上一个，右下角 = 下一个（只有这两块能点） */
+.hot{position:fixed;bottom:0;width:18vw;height:24vh;z-index:20;cursor:pointer;display:flex;align-items:flex-end;padding:0 calc(var(--u)*4) calc(var(--u)*6.5);
+  color:var(--gold-a);font-size:calc(var(--u)*2.4);opacity:0;transition:opacity .25s}
+.hot.prev{left:0;justify-content:flex-start;background:radial-gradient(ellipse at 0% 100%, rgba(236,196,111,.14), transparent 70%)}
+.hot.next{right:0;justify-content:flex-end;background:radial-gradient(ellipse at 100% 100%, rgba(236,196,111,.14), transparent 70%)}
+.hot:hover{opacity:1}
+body.idle .hot:hover{opacity:0}
+
+/* 开奖名单：开奖时在大屏正中间显示。为了不和背景图上的大标题叠在一起，
+   开奖时图上的文字先淡出、中间稍微压暗；名单收起（V）或翻页后，文字再浮现回来 */
+body.art-on.reveal-on .ct{opacity:0;transform:translateY(-1.5vh) scale(.99);filter:blur(10px);
+  transition:opacity .7s ease,transform .8s ease,filter .7s ease;transition-delay:0s}
+body.reveal-on .mid,body.art-on.inner.reveal-on .mid-wave{opacity:0;transition-delay:0s}
+.slide.reveal::before{content:'';position:absolute;inset:0;pointer-events:none;animation:dim-in .8s ease both;
+  background:radial-gradient(ellipse 62% 58% at 50% 52%,rgba(3,6,16,.62) 0%,rgba(3,6,16,.3) 55%,transparent 80%)}
+@keyframes dim-in{from{opacity:0}}
+.winners-box{display:none;position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);flex-direction:column;align-items:center;gap:calc(var(--u)*2.2)}
+.slide.reveal .winners-box{display:flex}
+.wb-head{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.5);
+  font-size:calc(var(--u)*1.5);letter-spacing:.4em;color:var(--ink);white-space:nowrap;
+  text-shadow:0 0 .5em rgba(3,6,16,.92),0 1px 3px rgba(0,0,0,.9);animation:head-in .9s cubic-bezier(.2,.8,.2,1) both .15s}
+.wb-head span:first-child{display:flex;align-items:center;gap:calc(var(--u)*1.2);margin-right:-.4em}
+.wb-head span:first-child::before,.wb-head span:first-child::after{content:'';width:calc(var(--u)*5);height:1px;background:linear-gradient(90deg,transparent,var(--gold-b))}
+.wb-head span:first-child::after{background:linear-gradient(270deg,transparent,var(--gold-b))}
+.wb-head b{font-family:var(--serif);font-weight:900;font-size:3.8em;letter-spacing:.14em;margin-right:-.14em;line-height:1.1;text-shadow:none;
+  background:linear-gradient(180deg,#fff8dd 0%,var(--gold-a) 25%,var(--gold-b) 60%,var(--gold-c) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 3vh rgba(255,79,99,.3)) drop-shadow(0 .6vh 2vh rgba(0,0,0,.6))}
+.wb-head span:last-child{color:var(--gold-b);opacity:.9;margin-right:-.4em}
+@keyframes head-in{from{opacity:0;transform:scale(1.25);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+.winners{display:grid;gap:calc(var(--u)*1.3);perspective:800px;grid-template-columns:repeat(var(--cols,5), calc(var(--u) * var(--cw,15)))}
+.wcard{position:relative;min-width:0;padding:calc(var(--u)*1.4) calc(var(--u)*1);border-radius:calc(var(--u)*.7);text-align:center;
+  border:1px solid rgba(236,196,111,.5);background:linear-gradient(180deg,rgba(18,24,44,.85),rgba(5,9,20,.85));
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  font-family:var(--serif);font-weight:700;font-size:calc(var(--u) * var(--fs,2.2));line-height:1.2;color:var(--gold-a);letter-spacing:.12em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 2.4vh rgba(236,196,111,.18)}
+.wcard.empty{color:rgba(247,240,227,.35);border-style:dashed;border-color:rgba(247,240,227,.3);background:rgba(5,9,20,.6);box-shadow:none}
+.wcard.new{animation:flip 1s cubic-bezier(.2,1.25,.3,1) both}
+@keyframes flip{from{transform:rotateX(90deg) scale(.7);opacity:0;filter:brightness(2.5)}to{transform:none;opacity:1;filter:none}}
+.wcard .no{position:absolute;left:.7em;top:.5em;font-family:var(--latin);font-size:max(11px, calc(var(--u)*1));color:var(--mute);letter-spacing:0;font-weight:400}
+.heard{position:fixed;left:50%;bottom:calc(var(--u)*6);transform:translateX(-50%);font-size:calc(var(--u)*1.3);color:var(--mute);letter-spacing:.1em;
+  opacity:0;transition:opacity .3s;max-width:80vw;text-align:center;line-height:1.6;pointer-events:none}
+.heard.show{opacity:1}
+.heard .mic{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:#ff5268;margin-right:.7em;vertical-align:.02em;animation:pulse 1.2s ease-in-out infinite}
+.manual{position:fixed;left:50%;bottom:calc(var(--u)*6);transform:translateX(-50%);z-index:36;display:none}
+.manual.show{display:block}
+.manual input{font:inherit;font-size:20px;padding:12px 18px;width:min(620px,80vw);border-radius:12px;border:1px solid rgba(236,196,111,.55);
+  background:rgba(8,12,26,.94);color:var(--ink);outline:none;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.winlist{position:fixed;inset:0;z-index:44;display:grid;place-items:center;background:rgba(0,0,0,.75);opacity:0;pointer-events:none;transition:opacity .3s}
+body.win-on .winlist{opacity:1;pointer-events:auto}
+.winlist .help-card{max-width:min(900px,90vw);max-height:86vh;overflow:auto}
+.winlist .row{display:grid;grid-template-columns:7em 1fr;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:16px}
+.winlist .row b{color:var(--gold-b);font-weight:500}
+.winlist .row span{color:var(--ink);line-height:1.7}
+.winlist .btns{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.winlist button{font:inherit;font-size:14px;padding:8px 16px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer}
+.winlist button.danger{border-color:rgba(255,82,104,.5);color:#ff8a98}
+
+/* 黑屏 */
+.blackout{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:40}
+body.black .blackout{opacity:1}
+
+/* ---------- 节目单总览 ---------- */
+.overview{position:fixed;inset:0;z-index:30;background:rgba(4,7,16,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  padding:5vh 4vw;overflow:auto;opacity:0;pointer-events:none;transition:opacity .35s}
+body.ov .overview{opacity:1;pointer-events:auto}
+body.ov{cursor:default}
+.ov-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3vh}
+.ov-head h2{font-family:var(--serif);font-size:calc(var(--u)*2.6);letter-spacing:.3em;color:var(--gold-b)}
+.ov-head span{font-size:calc(var(--u)*1.1);color:var(--mute);letter-spacing:.15em}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*21),1fr));gap:calc(var(--u)*.9)}
+.ov-item{display:grid;grid-template-columns:auto 1fr;gap:.2em .9em;text-align:left;padding:calc(var(--u)*1) calc(var(--u)*1.2);border-radius:10px;
+  border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.ov-item:hover{background:rgba(255,255,255,.08)}
+.ov-item.cur{border-color:var(--gold-b);background:rgba(236,196,111,.12)}
+.ov-item .n{grid-row:span 2;font-family:var(--latin);font-size:calc(var(--u)*2);color:var(--mute);min-width:1.4em}
+.ov-item .t{font-size:calc(var(--u)*1.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-item .m{font-size:calc(var(--u)*.9);color:var(--mute);display:flex;gap:.8em;white-space:nowrap;overflow:hidden}
+.ov-item .k{color:var(--c)}
+
+/* ---------- 控制按钮 / 提示 ---------- */
+.ctrl{position:fixed;right:calc(var(--u)*4);bottom:calc(var(--u)*6.2);display:flex;gap:8px;z-index:35;opacity:0;transition:opacity .3s;pointer-events:none}
+body.moving:not(.idle) .ctrl{opacity:1;pointer-events:auto}
+.ctrl button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(8,12,26,.7);color:var(--ink);font-size:18px;cursor:pointer;backdrop-filter:blur(8px)}
+.ctrl button:hover{background:rgba(236,196,111,.25)}
+.toast{position:fixed;left:50%;bottom:calc(var(--u)*6);transform:translateX(-50%);z-index:50;padding:12px 22px;border-radius:999px;
+  background:rgba(8,12,26,.85);border:1px solid rgba(236,196,111,.3);font-size:14px;letter-spacing:.08em;color:var(--mute);opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.toast kbd{font-family:var(--sans);color:var(--gold-a);padding:0 .25em}
+.help{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .3s}
+body.help-on .help{opacity:1;pointer-events:auto}
+.help-card{background:#0b1122;border:1px solid rgba(236,196,111,.3);border-radius:16px;padding:32px 40px;min-width:420px}
+.help-card h3{font-family:var(--serif);color:var(--gold-b);letter-spacing:.3em;margin-bottom:18px;font-size:20px}
+.help-card dl{display:grid;grid-template-columns:auto 1fr;gap:10px 24px;font-size:15px}
+.help-card dt{color:var(--gold-a);font-family:var(--sans)}
+.help-card dd{color:var(--mute)}
+
+/* ---------- 导播台模式：大屏只给观众看，操作提示、按钮全部挪到导播台 ---------- */
+body.has-console .topbar,body.has-console .progress,body.has-console .ctrl,body.has-console .hot,
+body.has-console .toast,body.has-console .heard,body.has-console .manual{display:none!important}
+/* 导播台刚打开大屏窗口、还没全屏时：提示操作人员在大屏上点一下（全屏后就消失） */
+.fs-hint{position:fixed;left:50%;bottom:calc(var(--u)*3);transform:translateX(-50%);z-index:48;display:none;flex-direction:column;align-items:center;gap:calc(var(--u)*.5);
+  padding:calc(var(--u)*1.1) calc(var(--u)*2.6);border-radius:calc(var(--u)*1);border:1px solid rgba(236,196,111,.55);
+  background:rgba(6,10,22,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 6vh rgba(236,196,111,.18);
+  color:var(--gold-a);text-align:center;cursor:pointer}
+.fs-hint b{font-family:var(--serif);font-size:calc(var(--u)*1.6);letter-spacing:.3em;margin-right:-.3em}
+.fs-hint span{font-size:calc(var(--u)*.95);letter-spacing:.2em;color:var(--mute)}
+body.has-console:not(.is-fs) .fs-hint{display:flex}
+/* 导播台里的预览小画面：只要画面本身 */
+body.role-mirror .topbar,body.role-mirror .progress,body.role-mirror .ctrl,body.role-mirror .hot,body.role-mirror .toast,body.role-mirror .heard,
+body.role-mirror .manual,body.role-mirror .overview,body.role-mirror .help,body.role-mirror .winlist,body.role-mirror .fs-hint{display:none!important}
+body.role-mirror,body.role-mirror *{cursor:default!important}
+
+/* ---------- 卡拉OK：歌词盖在 MV 上（KTV 式两行，唱到的部分变金色）+ 正在演唱 / 下一首 ---------- */
+.lyrics{position:fixed;left:0;right:0;bottom:calc(var(--u)*3.6);z-index:26;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);
+  padding:0 calc(var(--u)*7);pointer-events:none;opacity:0;transition:opacity .4s}
+.lyrics.on{opacity:1}
+.ly-line{min-height:1.3em;font-family:var(--sans);font-weight:800;font-size:calc(var(--u)*3.6);line-height:1.3;letter-spacing:.06em;white-space:nowrap;
+  filter:drop-shadow(0 0 .07em #000) drop-shadow(0 0 .07em #000) drop-shadow(0 .12em .3em rgba(0,0,0,.85))}
+.ly-line span{display:inline-block;-webkit-background-clip:text;background-clip:text;color:transparent;
+  background-image:linear-gradient(90deg,#ffe28f 0,#f2b84b var(--p,0%),#ffffff var(--p,0%),#ffffff 100%)}
+#ly1{text-align:right}
+.ktv-chip{position:fixed;top:calc(var(--u)*2.6);z-index:27;display:none;align-items:baseline;gap:.6em;padding:.5em 1.1em;border-radius:999px;
+  background:rgba(5,8,18,.62);border:1px solid rgba(236,196,111,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  font-size:calc(var(--u)*1.35);letter-spacing:.12em;color:var(--ink);white-space:nowrap;pointer-events:none}
+.ktv-chip.on{display:flex}
+.ktv-chip b{color:var(--gold-a);font-weight:600}
+.ktv-chip small{color:var(--mute);font-size:.85em}
+#ktvNow{left:calc(var(--u)*3)}
+#ktvNext{right:calc(var(--u)*3)}
+
+/* YouTube 点歌：官方嵌入播放器铺满大屏；导播台的预览小画面只显示视频封面（不重复播放） */
+.player .yt-host,.player .yt-host iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.yt-mirror{position:absolute;inset:0;background:#000}
+.yt-mirror img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.yt-mirror span{position:absolute;right:3%;bottom:4%;padding:.3em .8em;border-radius:6px;background:#e62117;color:#fff;font-size:calc(var(--u)*1.6);font-weight:700;letter-spacing:.06em}
+.yt-mirror.paused img{opacity:.45}
+
+@media (prefers-reduced-motion: reduce){
+  .wcard.new,.wb-head,.mt,.ms{animation-duration:.01s!important}
+  .glow,.kb,.flow,.ct.shine,.moon,.mist,.w-run,.w-flare2{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="scene" id="scene"><div class="kb">
+    <img class="layer" id="bgClean" src="bg/clean.jpg" alt="">
+    <div class="moon"></div>
+    <img class="layer add sweep flow" src="bg/gold.jpg" alt="">
+    <div class="mist m1"></div><div class="mist m2"></div>
+    <canvas id="sparks" class="add"></canvas>
+    <!-- 封面文字（位置按原图百分比，和 clean.jpg 严丝合缝） -->
+    <img class="ct add" src="bg/t-year.png"  alt="" style="--i:0;left:28.11%;top:19.872%;width:45.634%">
+    <img class="ct add t-main" src="bg/t-title.png" alt="" style="--i:1;left:1.136%;top:24.867%;width:94.079%">
+    <img class="ct add t-main sweep shine" src="bg/t-title.png" alt="" style="--i:1;left:1.136%;top:24.867%;width:94.079%">
+    <img class="ct add t-main" src="bg/t-sub.png"   alt="" style="--i:2;left:23.923%;top:51.647%;width:52.512%">
+    <img class="ct add" src="bg/t-orn.png"   alt="" style="--i:3;left:31.878%;top:57.173%;width:36.603%">
+    <img class="ct add" src="bg/t-co.png"    alt="" style="--i:4;left:34.151%;top:69.926%;width:32.297%">
+    <!-- 后面的环节：环节名下面的金色光带（坐标 = 原图像素） -->
+    <svg class="mid-wave add" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wv" x1="0" x2="1">
+          <stop offset="0" stop-color="#ecc46f" stop-opacity="0"/><stop offset=".12" stop-color="#d9a854" stop-opacity=".75"/>
+          <stop offset=".5" stop-color="#fff1c8"/><stop offset=".88" stop-color="#d9a854" stop-opacity=".75"/>
+          <stop offset="1" stop-color="#ecc46f" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="wfl"><stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/><stop offset=".35" stop-color="#ecc46f" stop-opacity=".35"/><stop offset="1" stop-color="#ecc46f" stop-opacity="0"/></radialGradient>
+        <filter id="wblur" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="4"/></filter>
+      </defs>
+      <path class="w-glow"/><path class="w-line"/><path class="w-run" pathLength="1000"/>
+      <ellipse class="w-flare" cx="836" cy="421" rx="200" ry="2.4"/>
+      <circle class="w-flare2" cx="836" cy="421" r="48"/>
+    </svg>
+    <div class="mid" id="mid"></div>
+  </div></div>
+  <div class="glow g1"></div><div class="glow g2"></div>
+</div>
+<canvas id="fx"></canvas>
+<div class="vignette"></div>
+
+<div class="stage" id="stage"></div>
+
+<div class="topbar">
+  <div class="top-right"><span class="music" id="music"></span><span class="vstat" id="vstat"></span><span class="counter" id="counter"></span></div>
+</div>
+<div class="clock-card" id="clockCard">
+  <div class="clk-time" id="clkTime"></div>
+  <div class="clk-rule"></div>
+  <div class="clk-date" id="clkDate"></div>
+</div>
+<div class="progress"><i id="bar"></i></div>
+<div class="player" id="player"></div>
+<div class="lyrics" id="lyrics"><div class="ly-line" id="ly0"><span></span></div><div class="ly-line" id="ly1"><span></span></div></div>
+<div class="ktv-chip" id="ktvNow"></div><div class="ktv-chip" id="ktvNext"></div>
+
+<div class="hot prev" id="hotPrev" title="上一个">‹</div>
+<div class="hot next" id="hotNext" title="下一个">›</div>
+
+<div class="ctrl" id="ctrl">
+  <button data-act="prev" title="上一页 ←">‹</button>
+  <button data-act="next" title="下一页 →">›</button>
+  <button data-act="ov" title="节目单 G">☰</button>
+  <button data-act="fs" title="全屏 F">⛶</button>
+</div>
+
+<div class="overview" id="overview">
+  <div class="ov-head"><h2>节目单</h2><span>点击跳转 · Esc 关闭</span></div>
+  <div class="ov-grid" id="ovGrid"></div>
+</div>
+
+<div class="help" id="help"><div class="help-card">
+  <h3>操作说明</h3>
+  <dl>
+    <dt>→ / 空格 / 点右下角</dt><dd>下一个</dd>
+    <dt>← / ↑ / 点左下角</dt><dd>上一个</dd>
+    <dt>G 或 Esc</dt><dd>打开 / 关闭节目单（可点击跳转）</dd>
+    <dt>F</dt><dd>全屏</dd>
+    <dt>B</dt><dd>黑屏 / 恢复</dd>
+    <dt>C</dt><dd>再放一次彩带</dd>
+    <dt>M</dt><dd>伴奏 播放 / 暂停（翻页不会打断伴奏）</dd>
+    <dt>L（抽奖页）</dt><dd>开始语音监听；念完（记满 / 说“恭喜以上” / 停 10 秒）整轮一起公布，再按 L 立即公布</dd>
+    <dt>I（抽奖页）</dt><dd>手动输入中奖者名字</dd>
+    <dt>Z（抽奖页）</dt><dd>撤销最后一个名字</dd>
+    <dt>V（抽奖页）</dt><dd>显示 / 收起中奖名单（收起后背景图上的字回来）</dd>
+    <dt>W</dt><dd>查看全部中奖名单（可复制、清空）</dd>
+    <dt>P / 点画面中间</dt><dd>本页视频：全屏播放 / 暂停（播完自动回到背景）</dd>
+    <dt>Esc（视频播放中）</dt><dd>停止视频，回到背景</dd>
+    <dt>Home / End</dt><dd>回到开头 / 跳到结尾</dd>
+    <dt>?</dt><dd>显示 / 关闭本说明</dd>
+  </dl>
+  <p style="margin-top:18px;font-size:13px;color:var(--mute)">翻页遥控器（PageUp / PageDown）同样可用。刷新页面会停留在当前节目。</p>
+</div></div>
+
+<div class="heard" id="heard"></div>
+<div class="manual" id="manual"><input id="manualIn" autocomplete="off" placeholder="输入中奖者名字，回车加入（多个用空格隔开）· Esc 关闭"></div>
+<div class="winlist" id="winlist"><div class="help-card">
+  <h3>全部中奖名单</h3>
+  <div id="winRows"></div>
+  <div class="btns"><button id="winCopy">复制名单</button><button class="danger" id="winClear">清空全部记录</button><button id="winClose">关闭</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div class="blackout"></div>
+<div class="fs-hint" id="fsHint"><b>⛶ 点一下进入全屏</b><span>导播台已连接 · 全屏后观众只看到画面</span></div>
+
+<script src="program.js"></script>
+<script src="live.js"></script>
+<script src="voice.js"></script>
+<script>
+
+/* ===================================================================== */
+const $ = s => document.querySelector(s);
+document.documentElement.lang = 'zh-CN';
+const stage = $('#stage');
+let cur = -1, coverOn = false;
+
+/* ---------- 双屏（导播台模式） ----------
+   index.html               大屏：观众看到的画面。单独打开也能用键盘操作（和以前一样）
+   index.html?role=mirror   导播台里的预览小画面：只跟着大屏走，不能操作（&offset=1 = “下一个”预览）
+   导播台 console.html 和大屏用浏览器自带的 BroadcastChannel 通信（同一台电脑、同一个 Chrome，不用联网） */
+const QS = new URLSearchParams(location.search);
+const ROLE = QS.get('role') === 'mirror' ? 'mirror' : 'screen';
+const STANDBY = QS.get('standby') === '1';   // 导播台里藏着的“备用大屏”：真大屏没打开时替它干活（放伴奏、记名字、翻页）
+const IS_SCREEN = ROLE === 'screen', OFFSET = Math.max(0, parseInt(QS.get('offset'), 10) || 0);
+document.body.classList.add('role-' + ROLE);
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('gala2027') : null;
+let hasConsole = false, consoleSeen = 0, segStart = Date.now(), pubT = 0, mirrorKey = '', mv = null, ktvEnds = 0, ktvNextSong = null, ytErr = { n: 0 }, ytApi = null;
+// 时钟位置：EVENT.clock；网址后面加 ?clock=center 或 ?clock=left 可以临时切换预览
+if((new URLSearchParams(location.search).get('clock') || EVENT.clock) === 'center') document.body.classList.add('clock-center');
+
+/* ---------- 实时时钟 ---------- */
+const clkTime = $('#clkTime'), clkDate = $('#clkDate'), WEEK = '日一二三四五六';
+clkTime.innerHTML = '<span class="d"></span><span class="d"></span><span class="colon">:</span><span class="d"></span><span class="d"></span>' +
+                    '<span class="sec"><span class="d"></span><span class="d"></span></span>';
+const clkDigits = [...clkTime.querySelectorAll('.d')];
+const pad2 = n => String(n).padStart(2, '0');
+function tickClock(){
+  const d = new Date(), s = pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  clkDigits.forEach((el, k) => {
+    if(el.textContent === s[k]) return;
+    el.textContent = s[k];
+    el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');   // 重新触发落下动画
+  });
+  clkDate.innerHTML = `<b>${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}</b>星期${WEEK[d.getDay()]}`;
+  setTimeout(tickClock, 1000 - Date.now() % 1000 + 10);                             // 对齐到整秒
+}
+tickClock();
+
+function plain(html){ const d=document.createElement('div'); d.innerHTML=html||''; return d.textContent; }
+const isArt = p => p.kind === 'cover' || !!p.art;      // 用完整背景图（不换字）的页面
+
+/* ---------- 后面的环节：在原标题的位置写上环节名 ---------- */
+// 金色光带的走向：从原图里描出来的点（原图像素坐标），连成平滑曲线
+const WAVE = [[60,470],[128,444],[200,422],[260,414],[320,411],[400,416],[470,426],[540,438],[600,446],[680,441],[760,430],[840,421],
+              [920,415],[990,412],[1060,420],[1130,431],[1200,445],[1260,454],[1300,456],[1350,452],[1400,440],[1450,419],[1500,404],[1590,383]];
+function smoothPath(pts){
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for(let i = 0; i < pts.length - 1; i++){
+    const p0 = pts[i-1] || pts[i], p1 = pts[i], p2 = pts[i+1], p3 = pts[i+2] || p2;
+    const c1 = [p1[0] + (p2[0]-p0[0]) / 6, p1[1] + (p2[1]-p0[1]) / 6], c2 = [p2[0] - (p3[0]-p1[0]) / 6, p2[1] - (p3[1]-p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+document.querySelectorAll('.mid-wave path').forEach(el => el.setAttribute('d', smoothPath(WAVE)));
+
+const mid = $('#mid');
+function renderMid(p){
+  mid.querySelectorAll('.mid-item:not(.out)').forEach(el => { el.classList.add('out'); setTimeout(() => el.remove(), 650); });
+  if(isArt(p)) return;
+  const k = KINDS[p.kind] || KINDS.moment;
+  const title = p.kind === 'lottery' ? p.prize : (p.title || k.label);
+  const sub = (p.kind === 'lottery'
+      ? [p.round || '抽奖', p.presenter ? `抽奖嘉宾 <em>${p.presenter}</em>` : '']
+      : [p.sub || k.label, ...(p.chips || [])]).filter(Boolean).join(' · ');
+  // 字越多字号越小（单位：背景图宽度的 1%），原图标题约 7.5
+  const n = [...title.replace(/[《》\s·]/g, '')].length, sn = [...plain(sub)].length;
+  const fs = n <= 4 ? 7.6 : n <= 6 ? 7 : n <= 8 ? 6 : n <= 10 ? 5 : 4.2;
+  const ss = sn <= 10 ? 2.2 : sn <= 16 ? 1.9 : 1.6;
+  const el = document.createElement('div');
+  el.className = 'mid-item';
+  el.innerHTML = `<div class="mt-wrap" style="--fs:${fs}"><span class="mt${n <= 3 ? ' wide' : ''}">${title}</span></div>
+                  <div class="ms" style="--ss:${ss}"><span>${sub}</span></div>`;
+  mid.appendChild(el);
+}
+// 标题上的闪光点：只在显示完整背景图、且没在开奖时出现
+function syncScene(){
+  coverOn = document.body.classList.contains('art-on') && !document.body.classList.contains('reveal-on') && !document.body.classList.contains('inner');
+}
+
+// 大屏上每一页只有背景图；抽奖页多一个开奖名单（平时隐藏，开奖时出现在左下角）
+function render(p){
+  if(p.kind !== 'lottery') return '';
+  return `<div class="winners-box">
+      <div class="wb-head"><span>${p.round || '抽奖'}</span><b>${p.prize}</b><span>共 ${p.count} 名</span></div>
+      <div class="winners"></div>
+    </div>`;
+}
+
+function go(i, opts={}){
+  i = Math.max(0, Math.min(PROGRAM.length-1, i));
+  if(i === cur && !opts.force) return;
+  cur = i;
+  const p = PROGRAM[i], k = KINDS[p.kind] || KINDS.moment;
+
+  // 收尾上一页
+  voice.stop(); closeManual(); closeVideo(); shownN = 0; mirrorKey = '';
+  stage.querySelectorAll('.slide').forEach(el=>{
+    el.classList.remove('in'); el.classList.add('out');
+    setTimeout(()=>el.remove(), 600);
+  });
+
+  // 新页
+  document.documentElement.style.setProperty('--accent', k.accent);
+  document.querySelectorAll('.glow.g1,.glow.g2').forEach(g=>g.style.color = k.accent);
+  const el = document.createElement('section');
+  el.className = 'slide';
+  el.innerHTML = render(p);
+  stage.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
+  // 封面 / 大合照：完整背景图；其他页：原标题淡出，换成本页的环节名
+  document.body.classList.toggle('inner', !isArt(p));
+  renderMid(p);
+  if(IS_SCREEN && p.kind === 'lottery' && (WIN[p.prize] || []).length) setReveal(true);   // 已经开过奖的直接显示名单
+  syncReveal();
+  if(IS_SCREEN) prepareAudio(p);
+  videoUI();
+  if(k.confetti && !opts.quiet) setTimeout(()=>burst(p.kind==='lottery' && p.prize==='特等奖' ? 2 : 1), p.kind==='lottery' ? 700 : 350);
+
+  updateCounter(); syncKtvPage();
+  segStart = Date.now(); pub();
+}
+// 页码 / 进度条 / 记住位置（刷新不丢）
+function updateCounter(){
+  $('#counter').innerHTML = `<b>${String(cur+1).padStart(2,'0')}</b> / ${String(PROGRAM.length).padStart(2,'0')}`;
+  $('#bar').style.width = (PROGRAM.length > 1 ? cur/(PROGRAM.length-1)*100 : 0) + '%';
+  if(IS_SCREEN) try{ history.replaceState(null, '', '#' + (cur+1)); }catch(_){}
+  document.querySelectorAll('.ov-item').forEach((b,j)=>b.classList.toggle('cur', j===cur));
+}
+// 导播台现场调整了节目单：当前节目还在就停在它那里（内容改了才重画），被删掉了就停在同一个位置
+function applyProgram(list){
+  if(!Array.isArray(list) || !list.length) return;
+  const old = PROGRAM[cur], before = JSON.stringify(old || null);
+  PROGRAM.splice(0, PROGRAM.length, ...list);
+  buildOverview();
+  if(!IS_SCREEN){ cur = -1; return; }                 // 预览小画面：等大屏发来新位置再重画
+  const i = old ? PROGRAM.findIndex(p => p.id === old.id) : -1;
+  if(i < 0){ go(Math.min(Math.max(cur, 0), PROGRAM.length - 1), { force:true, quiet:true }); return; }
+  cur = i;
+  if(JSON.stringify(PROGRAM[i]) !== before) refreshCurrent(); else updateCounter();
+  pub();
+}
+// 当前节目的内容被改了：只换大屏上的字和名单框，不打断正在放的视频 / 伴奏
+function refreshCurrent(){
+  const p = PROGRAM[cur], k = KINDS[p.kind] || KINDS.moment;
+  document.documentElement.style.setProperty('--accent', k.accent);
+  document.body.classList.toggle('inner', !isArt(p));
+  renderMid(p);
+  const el = curSlide();
+  if(el){
+    const rev = p.kind === 'lottery' && el.classList.contains('reveal');
+    el.innerHTML = render(p); el.classList.toggle('reveal', rev);
+    if(rev) renderWinners();
+  }
+  syncReveal(); prepareAudio(p); videoUI(); updateCounter(); syncKtvPage();
+}
+
+/* ---------- 开奖名单 ----------
+   中奖记录保存在本机浏览器里，刷新不会丢；彩排后记得按 W → 清空全部记录 */
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let WIN = {};
+try{ WIN = JSON.parse(localStorage.getItem('gala2027.winners') || '{}') || {}; }catch(_){ WIN = {}; }
+function saveWin(){ try{ localStorage.setItem('gala2027.winners', JSON.stringify(WIN)); }catch(_){} }
+const isLot = () => !!PROGRAM[cur] && PROGRAM[cur].kind === 'lottery';
+const curSlide = () => stage.querySelector('.slide:not(.out)');
+
+let shownN = 0;   // 本轮已经翻到大屏上的人数；之后记下的名字先显示成 ?，公布时才翻出来
+function renderWinners(animFrom = -1){
+  const p = PROGRAM[cur], el = curSlide(), box = el && el.querySelector('.winners');
+  if(!box) return;
+  const list = WIN[p.prize] || [];
+  // 名单卡片的列数 / 宽度 / 字号（单位 u = 屏幕宽度的 1%），人越少字越大；最宽约 80u，居中显示
+  const cfg = p.count <= 1 ? {c:1, w:40, f:8}
+            : p.count <= 3 ? {c:p.count, w:22, f:5}
+            : p.count <= 5 ? {c:p.count, w:15, f:3.7}
+            : {c:5, w:15, f:3.2};
+  box.style.setProperty('--cols', cfg.c); box.style.setProperty('--cw', cfg.w); box.style.setProperty('--fs', cfg.f);
+  box.innerHTML = Array.from({length: Math.max(p.count, list.length)}, (_, j) => {
+    if(j >= shownN || !list[j]) return `<div class="wcard empty">?</div>`;
+    const anim = animFrom >= 0 && j >= animFrom;          // 刚翻出来的名字依次翻牌
+    return `<div class="wcard${anim ? ' new' : ''}"${anim ? ` style="animation-delay:${((j - animFrom) * 0.18).toFixed(2)}s"` : ''}>` +
+           `${p.count > 1 ? `<span class="no">${String(j+1).padStart(2,'0')}</span>` : ''}${esc(list[j])}</div>`;
+  }).join('');
+}
+// 把已经记下的名字全部翻到大屏上（只有还没翻出来的那几个播放翻牌动画）
+function showAll(){
+  const list = WIN[PROGRAM[cur].prize] || [], from = shownN;
+  shownN = list.length; renderWinners(from);
+}
+function setReveal(on){
+  const el = curSlide(); if(!el || !isLot()) return;
+  el.classList.toggle('reveal', on);
+  if(on) showAll(); else shownN = 0;
+  syncReveal();
+}
+// 名单显示时，背景图上的文字淡出（不和名单叠在一起）；名单收起或翻页后文字回来
+function syncReveal(){
+  const on = !!(curSlide() && curSlide().classList.contains('reveal'));
+  document.body.classList.toggle('reveal-on', on);
+  syncScene(); pub();
+}
+function addWinner(name, silent = false){
+  if(!isLot()) return false;
+  name = String(name).trim(); if(!name) return false;
+  const p = PROGRAM[cur], list = WIN[p.prize] = WIN[p.prize] || [];
+  if(list.includes(name)){ toast(`${esc(name)} 已经在名单里了`); return false; }
+  if(list.length >= p.count){ toast(`${p.prize}已满 ${p.count} 人，先撤销最后一个`); return false; }
+  for(const [k, v] of Object.entries(WIN)) if(k !== p.prize && v.includes(name)) toast(`提示：${esc(name)} 在「${k}」也中过奖`, 5000);
+  list.push(name); saveWin();
+  if(silent){ pub(); return true; }       // 先记下，不上屏（公布时整轮一起翻出来）
+  setReveal(true);                        // 立刻翻出这个新名字
+  burst(p.count <= 3 ? 1 : .35);
+  return true;
+}
+function undoWinner(){
+  if(!isLot()) return;
+  const list = WIN[PROGRAM[cur].prize];
+  if(!list || !list.length){ toast('名单是空的'); return; }
+  const n = list.pop(); saveWin(); toast(`已撤销：${esc(n)}`);
+  shownN = Math.min(shownN, list.length);
+  renderWinners(); voice.refresh(); pub();
+}
+// 删掉某一个名字（导播台上点名字旁边的 ×）
+function removeWinner(prize, idx){
+  const list = WIN[prize]; if(!list || !(idx >= 0 && idx < list.length)) return;
+  const [n] = list.splice(idx, 1); saveWin(); toast(`已删除：${esc(n)}`);
+  if(isLot() && PROGRAM[cur].prize === prize){ if(idx < shownN) shownN--; renderWinners(); voice.refresh(); }
+  pub();
+}
+// 整轮公布：还没翻出来的名字依次翻牌 + 彩带
+function revealRound(){
+  if(!isLot()) return;
+  const p = PROGRAM[cur], n = (WIN[p.prize] || []).length, fresh = n - shownN;
+  curSlide().classList.add('reveal');
+  showAll(); syncReveal();
+  if(fresh > 0) setTimeout(()=>burst(n >= 5 ? 1.6 : 2), 250);
+}
+
+/* 语音监听（逻辑在 voice.js）：大屏单独使用时在这里听；接了导播台就改在导播台上听 */
+const heardEl = $('#heard');
+function heard(html, show = true){ heardEl.innerHTML = html; heardEl.classList.toggle('show', show); }
+const voice = createVoice({
+  lot: () => isLot() ? PROGRAM[cur] : null,
+  count: () => (WIN[PROGRAM[cur].prize] || []).length,
+  add: n => addWinner(n, true),
+  finish: revealRound,
+  status: heard,
+  toast,
+});
+function finishReveal(){ voice.finish(); }      // 立即整轮公布（同时停止监听）
+
+/* 手动输入 */
+const manualEl = $('#manual'), manualIn = $('#manualIn');
+function openManual(){
+  if(!isLot()){ toast('请先翻到抽奖页'); return; }
+  setReveal(true); manualEl.classList.add('show'); manualIn.value = ''; manualIn.focus();
+}
+function closeManual(){ manualEl.classList.remove('show'); manualIn.blur(); }
+manualIn.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if(e.key === 'Enter'){ manualIn.value.split(/[\s,，、]+/).filter(Boolean).forEach(n => addWinner(n)); manualIn.value = ''; }
+  else if(e.key === 'Escape') closeManual();
+});
+
+/* 全部中奖名单 */
+function clearAllWinners(){ WIN = {}; saveWin(); shownN = 0; if(isLot()) renderWinners(); toast('已清空全部中奖记录'); pub(); }
+function winText(){
+  return PROGRAM.filter(p => p.kind === 'lottery').map(p => `${p.prize}（${p.count}名）：${(WIN[p.prize] || []).join('、') || '—'}`).join('\n');
+}
+function toggleWinlist(force){
+  const on = force ?? !document.body.classList.contains('win-on');
+  if(on) $('#winRows').innerHTML = PROGRAM.filter(p => p.kind === 'lottery').map(p =>
+    `<div class="row"><b>${p.prize} · ${(WIN[p.prize]||[]).length}/${p.count}</b><span>${(WIN[p.prize] || []).map(esc).join('、') || '—'}</span></div>`).join('');
+  document.body.classList.toggle('win-on', on);
+}
+$('#winClose').addEventListener('click', e => { e.stopPropagation(); toggleWinlist(false); });
+$('#winCopy').addEventListener('click', e => {
+  e.stopPropagation();
+  navigator.clipboard?.writeText(winText()).then(()=>toast('已复制中奖名单'), ()=>toast('复制失败，请手动截图'));
+});
+// 点两次才清空（第一次只变成“再点一次确认”，3 秒内不点就恢复）。不用 confirm 弹窗，网页托管在线上时弹窗会被拦掉
+let clearArmed = null;
+$('#winClear').addEventListener('click', e => {
+  e.stopPropagation();
+  const btn = e.currentTarget;
+  if(!clearArmed){
+    btn.textContent = '再点一次确认清空';
+    clearArmed = setTimeout(() => { clearArmed = null; btn.textContent = '清空全部记录'; }, 3000);
+    return;
+  }
+  clearTimeout(clearArmed); clearArmed = null; btn.textContent = '清空全部记录';
+  clearAllWinners(); toggleWinlist(true);
+});
+$('#winlist').addEventListener('click', e => { if(e.target.id === 'winlist') toggleWinlist(false); });
+
+/* ---------- 节目视频 ----------
+   和去年 PPT 一样：翻到有 video 的页不会自动播放，按 P 或点画面中间才全屏播放；
+   再按 P / 点一下 暂停，Esc 停止；播完自动淡出回到背景；翻页也会停止。 */
+const player = $('#player'), vstat = $('#vstat');
+let currentVideo = null;
+function videoUI(){
+  const p = PROGRAM[cur];
+  vstat.textContent = '▶ 视频就绪';
+  vstat.classList.toggle('show', !!(p && p.video) && !currentVideo);
+  pub();
+}
+function playVideo(){
+  const p = PROGRAM[cur];
+  if(currentVideo){ currentVideo.paused ? currentVideo.play().catch(()=>{}) : currentVideo.pause(); return; }
+  if(!p.video){ toast('这一页没有视频（在 program.js 里给它加上 video）'); return; }
+  startVideo(p.video, { muted: !!p.videoMute });        // videoMute：只放画面（声音用伴奏）
+}
+// 在大屏上全屏放一个视频（节目 MV，或卡拉OK 点的歌）
+function startVideo(src, opts = {}){
+  if(currentVideo) closeVideo();                         // 卡拉OK 换歌：直接换
+  // MV 用原声：如果伴奏还在放，先淡出暂停，免得两个声音叠在一起（静音的视频就不动伴奏）
+  if(audio && !audio.paused && !opts.muted){ toggleMusic(); toast('伴奏已淡出暂停：视频用原声播放'); }
+  const v = document.createElement('video');
+  v.src = src; v.playsInline = true; v.preload = 'auto'; v.muted = !!opts.muted;
+  v.ktv = opts.ktv || null;
+  v.addEventListener('ended', () => { if(v.ktv) ktvEnds++; closeVideo(); });
+  ['play','pause','loadedmetadata','seeked','timeupdate'].forEach(ev => v.addEventListener(ev, pub));
+  v.addEventListener('error', () => { toast('视频文件没找到：' + esc(dec(src)) + '　请放进 年会大屏/media 文件夹', 6000); if(currentVideo === v) closeVideo(); });
+  player.replaceChildren(v); player.classList.add('on');
+  currentVideo = v; videoUI();
+  setLyrics(v.ktv && v.ktv.lyric); paintKtvChips();
+  v.play().catch(e => { if(!e || e.name !== 'AbortError') toast('视频没能播放，再按一次 P 试试'); });
+}
+function closeVideo(){
+  if(!currentVideo) return;
+  const v = currentVideo; currentVideo = null;
+  v.pause(); player.classList.remove('on');
+  setTimeout(() => { v.removeAttribute('src'); v.load(); v.remove(); }, 650);   // 淡出后再清掉
+  setLyrics(''); paintKtvChips();
+  videoUI();
+}
+
+/* ---------- 卡拉OK：YouTube ----------
+   导播台搜到歌后发来视频编号，这里用 YouTube 官方嵌入播放器全屏播放（MV 原声）。
+   需要这台电脑能打开 YouTube。作者不允许嵌入的视频会报错，导播台会自动换下一个搜索结果。 */
+function loadYTApi(){
+  if(window.YT && window.YT.Player) return Promise.resolve();
+  if(ytApi) return ytApi;
+  ytApi = new Promise((resolve, reject) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if(prev) try{ prev(); }catch(_){} resolve(); };
+    const sc = document.createElement('script');
+    sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = () => reject(new Error('load'));
+    document.head.appendChild(sc);
+    setTimeout(() => reject(new Error('timeout')), 15000);
+  }).catch(e => { ytApi = null; throw e; });
+  return ytApi;
+}
+const YT_ERR = { 2:'视频编号不对', 5:'这个视频不能在网页里播放', 100:'视频不存在或已被删除', 101:'作者不允许在别的网站播放', 150:'作者不允许在别的网站播放', 153:'YouTube 播放器加载失败' };
+async function startYouTube(song){
+  if(currentVideo) closeVideo();
+  if(audio && !audio.paused){ toggleMusic(); toast('伴奏已淡出暂停：视频用原声播放'); }
+  const host = document.createElement('div'); host.className = 'yt-host';
+  const slot = document.createElement('div'); host.appendChild(slot);
+  player.replaceChildren(host); player.classList.add('on');
+  let yp = null;
+  const st = () => (yp && yp.getPlayerState) ? yp.getPlayerState() : -1;   // 1 播放中 · 2 暂停 · 3 缓冲 · 0 结束
+  const yv = {
+    ktv: { title: song.title || 'YouTube 视频', artist: song.artist || '', lyric: '', yt: song.yt, thumb: song.thumb || '' },
+    get paused(){ const k = st(); return k !== 1 && k !== 3; },
+    get ended(){ return st() === 0; },
+    get currentTime(){ return (yp && yp.getCurrentTime) ? yp.getCurrentTime() || 0 : 0; },
+    set currentTime(t){ if(yp && yp.seekTo) yp.seekTo(t, true); },
+    get duration(){ const d = (yp && yp.getDuration) ? yp.getDuration() : 0; return d > 0 ? d : NaN; },
+    play(){ if(yp && yp.playVideo) yp.playVideo(); return Promise.resolve(); },
+    pause(){ if(yp && yp.pauseVideo) yp.pauseVideo(); },
+    getAttribute(){ return 'yt:' + song.yt; }, removeAttribute(){}, load(){},
+    remove(){ try{ if(yp && yp.destroy) yp.destroy(); }catch(_){} host.remove(); },
+  };
+  currentVideo = yv; videoUI(); setLyrics(''); paintKtvChips();
+  try{ await loadYTApi(); }
+  catch(_){ toast('连不上 YouTube：大屏这台电脑要能打开 YouTube（检查网络）', 7000); if(currentVideo === yv) closeVideo(); return; }
+  if(currentVideo !== yv) return;                         // 加载期间已经换歌 / 停了
+  yp = new YT.Player(slot, {
+    width: '100%', height: '100%', videoId: song.yt,
+    playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, disablekb: 1, cc_load_policy: 1, cc_lang_pref: 'zh-Hans', origin: location.origin },
+    events: {
+      onReady: e => { try{ e.target.playVideo(); }catch(_){} pub(); },
+      onStateChange: e => { if(e.data === 0 && currentVideo === yv){ ktvEnds++; closeVideo(); } pub(); },
+      onError: e => {
+        const why = YT_ERR[e.data] || ('YouTube 错误 ' + e.data);
+        ytErr = { n: ytErr.n + 1, id: song.yt, why };
+        toast(`YouTube：${why}`, 5000);
+        if(currentVideo === yv) closeVideo();
+        pub();
+      },
+    },
+  });
+}
+
+/* ---------- 卡拉OK：歌词 ----------
+   支持 .lrc（[01:02.50]歌词）和 .srt / .vtt 字幕，GBK 编码的中文歌词也能读。
+   KTV 式两行交替：正在唱的一行从白色慢慢变成金色，另一行先显示下一句。 */
+const lyricsEl = $('#lyrics'), lyEls = [$('#ly0 span'), $('#ly1 span')];
+let LY = { src:'', lines:[], ready:false }, lyIdx = -1, lyShown = ['', ''];
+const dec = s => { try{ return decodeURIComponent(s); }catch(_){ return s; } };
+function parseLRC(text){
+  const off = (+((text.match(/\[offset:\s*([+-]?\d+)\s*\]/i) || [])[1] || 0)) / 1000;
+  const out = [];
+  for(const raw of text.split(/\r?\n/)){
+    const tags = [...raw.matchAll(/\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g)];
+    if(!tags.length) continue;
+    const txt = raw.replace(/\[[^\]]*\]/g, '').replace(/<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/g, '').trim();
+    for(const m of tags) out.push({ t: +m[1] * 60 + parseFloat(m[2].replace(':', '.')) - off, text: txt });
+  }
+  out.sort((a, b) => a.t - b.t);
+  out.forEach((l, i) => { l.end = out[i + 1] ? out[i + 1].t : l.t + 6; });
+  return out.filter(l => l.text);
+}
+function subTime(x){ const p = x.trim().replace(',', '.').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; }
+function parseSubs(text){
+  const out = [];
+  for(const block of text.replace(/\r/g, '').split(/\n\s*\n/)){
+    const m = block.match(/([\d:.,]+)\s*-->\s*([\d:.,]+)[^\n]*\n([\s\S]+)/);
+    if(m) out.push({ t: subTime(m[1]), end: subTime(m[2]), text: m[3].replace(/<[^>]+>/g, '').replace(/\n+/g, ' ').trim() });
+  }
+  return out.filter(l => l.text).sort((a, b) => a.t - b.t);
+}
+async function setLyrics(src){
+  src = src || '';
+  if(src === LY.src) return;
+  LY = { src, lines:[], ready:false }; lyIdx = -1;
+  lyricsEl.classList.remove('on');
+  if(!src) return;
+  try{
+    const buf = await (await fetch(src)).arrayBuffer();
+    let text;
+    try{ text = new TextDecoder('utf-8', { fatal:true }).decode(buf); }catch(_){ text = new TextDecoder('gbk').decode(buf); }   // 很多中文歌词是 GBK 编码
+    if(LY.src !== src) return;                            // 已经换歌了
+    LY.lines = /-->/.test(text) ? parseSubs(text) : parseLRC(text);
+    LY.ready = LY.lines.length > 0;
+    if(!LY.ready) toast('歌词文件里没有带时间的歌词：' + esc(dec(src)));
+  }catch(_){ if(LY.src === src) toast('歌词文件读不出来：' + esc(dec(src))); }
+}
+function setLine(k, text, p){
+  if(lyShown[k] !== text){ lyShown[k] = text; lyEls[k].textContent = text; }
+  lyEls[k].style.setProperty('--p', (p * 100).toFixed(1) + '%');
+}
+function drawLyrics(){
+  const v = IS_SCREEN ? currentVideo : mv;
+  if(!v || !LY.ready){ if(lyricsEl.classList.contains('on')) lyricsEl.classList.remove('on'); return; }
+  const L = LY.lines, t = v.currentTime;
+  let i = lyIdx;
+  if(i >= L.length || (i >= 0 && L[i].t > t)) i = -1;
+  while(i + 1 < L.length && L[i + 1].t <= t) i++;
+  lyIdx = i;
+  const show = i < 0 ? L[0].t - t < 6 : (i < L.length - 1 || t < L[i].end + 2);   // 前奏最后 6 秒先出第一句
+  lyricsEl.classList.toggle('on', show);
+  if(!show) return;
+  const prog = l => { const end = Math.min(l.end, l.t + Math.max(1.6, [...l.text].length * 0.45)); return Math.max(0, Math.min(1, (t - l.t) / (end - l.t))); };
+  if(i < 0){ setLine(0, L[0].text, 0); setLine(1, L[1] ? L[1].text : '', 0); return; }
+  const a = i % 2;
+  setLine(a, L[i].text, prog(L[i]));
+  setLine(1 - a, L[i + 1] ? L[i + 1].text : '', 0);
+}
+// 正在演唱（放歌时左上角）· 下一首（右上角，点歌页一直显示）
+function paintKtvChips(){
+  const v = IS_SCREEN ? currentVideo : mv, song = v && v.ktv, n = ktvNextSong;
+  const now = $('#ktvNow'), next = $('#ktvNext');
+  now.innerHTML = song ? `♪ 正在演唱 <b>${esc(song.title)}</b>${song.artist ? `<small>${esc(song.artist)}</small>` : ''}` : '';
+  now.classList.toggle('on', !!song);
+  next.innerHTML = n ? `下一首 <b>${esc(n.title)}</b>${n.artist ? `<small>${esc(n.artist)}</small>` : ''}` : '';
+  next.classList.toggle('on', !!n && (!!song || document.body.classList.contains('ktv-page')));
+}
+function syncKtvPage(){ document.body.classList.toggle('ktv-page', !!(PROGRAM[cur] && PROGRAM[cur].ktv)); paintKtvChips(); }
+
+/* ---------- 伴奏 ----------
+   进入有 audio 的页：只预加载，不出声；按 M 播放 / 暂停。
+   正在播放时翻页不会停（防止误点打断演出），播完自动结束。 */
+let audio = null, audioOwner = null, audioMissing = null;
+const musicEl = $('#music');
+function fmt(s){ s = Math.max(0, s|0); return `${(s/60)|0}:${String(s%60).padStart(2,'0')}`; }
+function musicUI(){
+  pub();
+  musicEl.style.color = '';
+  if(!audio){ musicEl.className = 'music'; return; }
+  const name = audioOwner.title ? audioOwner.title + ' 伴奏' : '伴奏';
+  const dur = isFinite(audio.duration) ? fmt(audio.duration) : '--:--';
+  if(audio.ended){ musicEl.className='music show'; musicEl.innerHTML = `♪ ${name} · 播放完毕`; return; }
+  const playing = !audio.paused;
+  const state = playing ? '' : (audio.currentTime > 0 ? '已暂停 · ' : '就绪 · 按 M 播放 · ');
+  musicEl.className = 'music show' + (playing ? ' playing' : '');
+  musicEl.innerHTML = `♪ ${name} · ${state}<span class="t">${fmt(audio.currentTime)} / ${dur}</span>`;
+}
+function releaseAudio(){
+  if(!audio) return;
+  audio.pause(); audio.removeAttribute('src'); audio.load();
+  audio = null; audioOwner = null; musicUI();
+}
+function prepareAudio(p){
+  if(audio && !audio.paused) return;               // 正在播：不打断
+  if(audio && audioOwner === p){ musicUI(); return; }
+  releaseAudio(); audioMissing = null;
+  if(!p.audio){ musicUI(); return; }
+  const a = new Audio(); a.preload = 'auto'; a.src = p.audio;
+  audio = a; audioOwner = p;
+  ['timeupdate','play','pause','loadedmetadata'].forEach(ev=>a.addEventListener(ev, ()=>{ if(audio===a) musicUI(); }));
+  a.addEventListener('ended', ()=>{
+    if(audio!==a) return; musicUI();
+    setTimeout(()=>{ if(audio===a && a.ended && PROGRAM[cur]!==audioOwner){ releaseAudio(); prepareAudio(PROGRAM[cur]); } }, 4000);
+  });
+  a.addEventListener('error', ()=>{
+    if(audio!==a) return;
+    toast('伴奏文件没找到：' + p.audio + '　请放进 年会大屏/media 文件夹', 6000);
+    releaseAudio(); audioMissing = p.audio; pub();
+    musicEl.className = 'music show'; musicEl.style.color = '#ff8a8a';
+    musicEl.textContent = '♪ 伴奏文件缺失（media 文件夹）';
+  });
+  musicUI();
+}
+function toggleMusic(){
+  if(!audio){ toast(PROGRAM[cur].audio ? '伴奏没加载成功，检查 media 文件夹' : '这一页没有伴奏'); return; }
+  if(audio.paused){
+    if(audio.ended) audio.currentTime = 0;
+    audio.volume = 1; audio.play().catch(e => { if(!e || e.name !== 'AbortError') toast('伴奏播放失败'); });   // AbortError = 刚开始播就被暂停了，不算失败
+  } else {
+    const a = audio, t0 = performance.now();   // 0.4 秒淡出后暂停
+    (function fade(now){ const k = Math.min(1,(now-t0)/400); a.volume = 1-k; if(k<1) requestAnimationFrame(fade); else { a.pause(); a.volume = 1; } })(t0);
+  }
+}
+
+/* ---------- 节目单总览 ---------- */
+function buildOverview(){
+  $('#ovGrid').innerHTML = PROGRAM.map((p,i)=>{
+    const k = KINDS[p.kind] || KINDS.moment;
+    const t = p.kind==='cover' ? '欢迎入场' : p.kind==='lottery' ? `${p.round || ''} · ${p.prize} ${p.count}名` : ((p.title || k.label) + (p.sub && p.kind!=='video' ? ' ' + plain(p.sub) : ''));
+    return `<button class="ov-item" data-i="${i}" style="--c:${k.accent}">
+      <span class="n">${String(i+1).padStart(2,'0')}</span>
+      <span class="t">${t}</span>
+      <span class="m"><span class="k">${k.label}${p.audio ? ' ♪' : ''}</span><span>${p.time||''}</span><span>${p.host||''}</span></span>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('.ov-item').forEach((b,j)=>b.classList.toggle('cur', j===cur));
+}
+$('#ovGrid').addEventListener('click', e=>{
+  const b = e.target.closest('.ov-item'); if(!b) return;
+  e.stopPropagation(); toggleOverview(false); go(+b.dataset.i);
+});
+function toggleOverview(force){
+  const on = force ?? !document.body.classList.contains('ov');
+  document.body.classList.toggle('ov', on);
+  if(on) document.querySelector('.ov-item.cur')?.scrollIntoView({block:'center'});
+}
+
+/* ---------- 交互 ---------- */
+function toggleFS(){
+  if(document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.().catch(()=>{});
+}
+let toastTimer;
+function toast(html, ms=3500){
+  if(!IS_SCREEN) return;
+  if(hasConsole && bc){ bc.postMessage({from:'screen', type:'toast', html, ms}); return; }   // 导播台模式：提示只发到导播台，不上大屏
+  const t=$('#toast'); t.innerHTML=html; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms);
+}
+
+document.addEventListener('keydown', e=>{
+  if(!IS_SCREEN || e.metaKey || e.ctrlKey || e.altKey) return;
+  const key = e.key;
+  const ov = document.body.classList.contains('ov');
+  if(key==='Escape'){
+    if(currentVideo) closeVideo();                       // 视频播放中：Esc 停止视频
+    else if(document.body.classList.contains('help-on')) document.body.classList.remove('help-on');
+    else if(document.body.classList.contains('win-on')) toggleWinlist(false);
+    else toggleOverview();
+    return;
+  }
+  if(document.body.classList.contains('win-on')){ if(key==='w' || key==='W') toggleWinlist(false); return; }
+  if(key==='g' || key==='G'){ toggleOverview(); return; }
+  if(key==='?' || key==='/' ){ document.body.classList.toggle('help-on'); return; }
+  if(ov) return;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(key)){ e.preventDefault(); if(document.body.classList.contains('black')) setBlack(false); else go(cur+1); }
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(key)){ e.preventDefault(); go(cur-1); }
+  else if(key==='Home') go(0);
+  else if(key==='End') go(PROGRAM.length-1);
+  else if(key==='f' || key==='F') toggleFS();
+  else if(key==='b' || key==='B' || key==='.') setBlack(!document.body.classList.contains('black'));
+  else if(key==='c' || key==='C') burst(1);
+  else if(key==='m' || key==='M') toggleMusic();
+  else if(key==='l' || key==='L') voice.toggle();
+  else if(key==='i' || key==='I'){ e.preventDefault(); openManual(); }
+  else if(key==='z' || key==='Z') undoWinner();
+  else if((key==='v' || key==='V') && isLot()) setReveal(!curSlide().classList.contains('reveal'));
+  else if(key==='w' || key==='W') toggleWinlist();
+  else if(key==='p' || key==='P') playVideo();
+});
+
+document.addEventListener('click', e=>{
+  if(!IS_SCREEN) return;
+  // 导播台模式：大屏上点一下 = 进入全屏；其它操作都在导播台上做（防止误点大屏）
+  if(hasConsole){ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); return; }
+  if(e.target.closest('.ctrl,.overview,.help-card,.manual,.winlist')) return;
+  if(document.body.classList.contains('help-on')){ document.body.classList.remove('help-on'); return; }
+  if(document.body.classList.contains('black')){ setBlack(false); return; }
+  // 点画面中间：本页有视频就播放 / 暂停（和 PPT 里点视频一样）；翻页只能点左下角 / 右下角
+  if(currentVideo || PROGRAM[cur].video) playVideo();
+});
+$('#hotPrev').addEventListener('click', e=>{ e.stopPropagation(); go(cur-1); });
+$('#hotNext').addEventListener('click', e=>{ e.stopPropagation(); go(cur+1); });
+$('#help').addEventListener('click', e=>{ if(e.target.id==='help') document.body.classList.remove('help-on'); });
+$('#overview').addEventListener('click', e=>{ if(e.target.id==='overview') toggleOverview(false); });
+$('#ctrl').addEventListener('click', e=>{
+  const a = e.target.closest('button')?.dataset.act; if(!a) return;
+  e.stopPropagation();
+  if(a==='prev') go(cur-1); if(a==='next') go(cur+1); if(a==='ov') toggleOverview(); if(a==='fs') toggleFS();
+});
+
+// 鼠标静止 2.5 秒后隐藏光标和按钮
+let idleTimer;
+document.addEventListener('mousemove', ()=>{
+  document.body.classList.add('moving'); document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(()=>{ document.body.classList.add('idle'); document.body.classList.remove('moving'); }, 2500);
+});
+
+/* ---------- 粒子 & 彩带 ---------- */
+const cv = $('#fx'), ctx = cv.getContext('2d');
+let W=0, H=0, DPR=1;
+function resize(){ DPR=Math.min(2, window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener('resize', resize); resize();
+
+const dust = Array.from({length:110}, ()=>newDust(true));
+function newDust(init){
+  return { x:Math.random()*W, y:init?Math.random()*H:H+10, r:Math.random()*1.8+.4,
+           vy:-(Math.random()*.25+.06), vx:(Math.random()-.5)*.12, ph:Math.random()*Math.PI*2, sp:Math.random()*.02+.008 };
+}
+const confetti = [];
+const COLORS = ['#ffe9a8','#ecc46f','#c9963a','#ff5268','#fff6e0','#ff8fa0'];
+function burst(power=1){
+  if(IS_SCREEN && hasConsole && bc) bc.postMessage({from:'screen', type:'fx', power});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const n = 150*power;
+  for(const side of [0,1]){
+    for(let j=0;j<n;j++){
+      const ang = (side? -Math.PI*0.64 : -Math.PI*0.36) + (Math.random()-.5)*0.9;
+      const sp = (Math.random()*0.75+0.4) * H * 0.03;
+      confetti.push({ x: side? W*1.0 : 0, y: H*0.95, vx: Math.cos(ang)*sp, vy: Math.sin(ang)*sp,
+        w: Math.random()*8+5, h: Math.random()*5+3, rot: Math.random()*6, vr:(Math.random()-.5)*.35,
+        c: COLORS[(Math.random()*COLORS.length)|0], life: 0, wob: Math.random()*10 });
+    }
+  }
+}
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(3, (now-last)/16.67); last = now;
+  ctx.clearRect(0,0,W,H);
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i=0;i<dust.length;i++){
+    const d = dust[i];
+    d.x += d.vx*dt; d.y += d.vy*dt; d.ph += d.sp*dt;
+    if(d.y < -10) dust[i] = newDust(false);
+    const a = (Math.sin(d.ph)*.5+.5)*.55+.08;
+    ctx.fillStyle = `rgba(242,205,128,${a})`;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  for(let i=confetti.length-1;i>=0;i--){
+    const c = confetti[i];
+    c.vy += 0.32*dt*(H/900); c.vx *= Math.pow(.985,dt); c.vy *= Math.pow(.985,dt);
+    c.x += c.vx*dt + Math.sin((c.life+c.wob)*.12)*.6; c.y += c.vy*dt; c.rot += c.vr*dt; c.life += dt;
+    if(c.y > H+40 || c.life > 600){ confetti.splice(i,1); continue; }
+    ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot);
+    ctx.scale(1, Math.cos(c.life*.15+c.wob));
+    ctx.fillStyle = c.c; ctx.globalAlpha = Math.min(1, (600-c.life)/60);
+    ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h); ctx.restore();
+  }
+  drawScene(dt);
+  drawLyrics();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 背景动效：金色闪光点、水面波光（画在背景图坐标里，跟着镜头一起动） ---------- */
+const IMG_W = 1672, IMG_H = 941;      // 背景图原始尺寸
+const spread = (pts, d) => pts.reduce((out, p) => (out.every(q => (q[0]-p[0])**2 + (q[1]-p[1])**2 > d*d) && out.push(p), out), []);
+// 金羊、飘带、祥云、月亮上的亮点（从背景图里自动找的）
+const SPARK_BG = spread([[200,750],[281,804],[302,641],[185,736],[174,765],[162,776],[207,775],[198,792],[287,811],[225,574],[321,623],[1439,621],[249,777],[1489,650],[234,771],[1461,853],[176,860],[267,531],[218,563],[1425,608],[129,624],[1472,619],[223,767],[293,814],[1418,847],[1281,138],[305,593],[1433,613],[334,644],[1455,644],[1505,648],[1454,672],[263,792],[313,838],[1443,848],[1346,134],[238,527],[278,558],[311,601],[306,634],[50,704],[127,717],[146,721],[204,744],[472,762],[181,793],[189,846],[384,848],[1475,839],[1448,146],[1454,158],[319,547],[262,599],[207,629],[1394,619],[1504,636],[238,642],[1421,696],[241,792],[1639,71],[1349,118],[1365,134],[1451,192],[242,548],[262,580],[1407,613],[228,621],[147,647],[176,645],[1481,661],[70,703],[1402,692],[106,745],[152,771],[1325,131],[1407,140],[299,570],[289,614],[157,658],[355,644],[330,688],[162,724],[1498,739],[214,814],[346,853],[1358,109],[1332,134],[1439,155],[214,549],[286,543],[240,571],[132,624],[1384,627],[1569,624],[1449,645],[261,681],[1362,696],[1444,685],[136,759],[1477,759],[317,813],[634,802],[722,826],[1374,859],[1442,859],[1563,37],[1390,114],[1309,133],[1454,191],[265,520],[73,632],[1419,678],[89,700],[40,806],[224,821],[1572,833],[1597,846],[1489,219],[241,611],[282,612],[124,642],[1373,644],[1419,638],[150,665],[271,677],[1447,666],[110,692],[130,743],[1470,760],[730,833],[1519,837],[1535,44],[181,635],[1495,744],[638,802],[370,845],[1404,849],[1496,839],[1541,847],[243,557],[157,623],[271,790],[1643,813],[151,841],[1456,858],[179,721],[141,747],[1478,770]], 12);
+// 封面主标题笔画上的亮点
+const SPARK_TEXT = [[624,303],[718,322],[858,330],[933,326],[1106,334],[1150,329],[1162,318],[1327,334],[864,341],[912,351],[1020,351],[285,303],[381,304],[543,304],[567,303],[593,296],[895,304],[335,316],[352,316],[468,336],[560,307],[611,308],[754,339],[904,312],[983,330],[1026,307],[1212,323],[1236,321],[1286,317],[1365,307],[1413,309],[344,341],[416,366],[442,356],[611,360],[630,342],[669,340],[747,344],[934,358],[1018,351],[1111,356]];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sc = $('#sparks'), sctx = sc.getContext('2d');
+function resizeScene(){
+  const sw = Math.max(innerWidth, innerHeight * 16 / 9), r = Math.min(1.5, window.devicePixelRatio || 1);
+  sc.width = Math.round(sw * r); sc.height = Math.round(sw * 9 / 16 * r);
+  sctx.setTransform(sc.width / IMG_W, 0, 0, sc.height / IMG_H, 0, 0);
+}
+addEventListener('resize', resizeScene); resizeScene();
+function sprite(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+const STAR = sprite(64, 64, (g, w) => {
+  const m = w / 2, rg = g.createRadialGradient(m, m, 0, m, m, m);
+  rg.addColorStop(0, 'rgba(255,250,230,1)'); rg.addColorStop(.1, 'rgba(255,228,165,.85)'); rg.addColorStop(.38, 'rgba(236,196,111,.16)'); rg.addColorStop(1, 'rgba(236,196,111,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, w, w);
+  for(const vert of [false, true]){                 // 十字星芒
+    const lg = vert ? g.createLinearGradient(0, 0, 0, w) : g.createLinearGradient(0, 0, w, 0);
+    lg.addColorStop(0, 'rgba(255,240,200,0)'); lg.addColorStop(.5, 'rgba(255,252,240,.95)'); lg.addColorStop(1, 'rgba(255,240,200,0)');
+    g.fillStyle = lg; vert ? g.fillRect(m - 1, 0, 2, w) : g.fillRect(0, m - 1, w, 2);
+  }
+});
+const GLINT = sprite(64, 8, (g, w, h) => {
+  const lg = g.createLinearGradient(0, 0, w, 0);
+  lg.addColorStop(0, 'rgba(255,214,140,0)'); lg.addColorStop(.5, 'rgba(255,238,195,.9)'); lg.addColorStop(1, 'rgba(255,214,140,0)');
+  g.fillStyle = lg; g.beginPath(); g.ellipse(w / 2, h / 2, w / 2, h / 2.6, 0, 0, Math.PI * 2); g.fill();
+});
+const twinkles = [], glints = [];
+function spawnTwinkle(onText){
+  const pool = onText ? SPARK_TEXT : SPARK_BG, [x, y] = pool[(Math.random() * pool.length) | 0];
+  twinkles.push({ x: x + (Math.random() - .5) * 6, y: y + (Math.random() - .5) * 6, t: 0, dur: 70 + Math.random() * 100,
+                  s: (onText ? 20 : 14) + Math.random() * 18, text: onText });
+}
+function drawScene(dt){
+  if(reduceMotion) return;
+  sctx.clearRect(0, 0, IMG_W, IMG_H);
+  sctx.globalCompositeOperation = 'lighter';
+  let nBg = 0, nText = 0;
+  for(const t of twinkles) t.text ? nText++ : nBg++;
+  if(nBg < 22) spawnTwinkle(false);
+  if(coverOn && nText < 9) spawnTwinkle(true);
+  if(glints.length < 46) glints.push({ x: Math.random() * IMG_W, y: 868 + Math.random() * 68, t: 0, dur: 90 + Math.random() * 130,
+                                       w: 18 + Math.random() * 52, vx: (Math.random() - .5) * .25 });
+  for(let i = twinkles.length - 1; i >= 0; i--){
+    const t = twinkles[i]; t.t += dt;
+    const k = t.t / t.dur;
+    if(k >= 1 || (t.text && !coverOn)){ twinkles.splice(i, 1); continue; }
+    const a = Math.sin(Math.PI * k) ** 2, s = t.s * (.55 + .45 * a);
+    sctx.globalAlpha = a; sctx.drawImage(STAR, t.x - s / 2, t.y - s / 2, s, s);
+  }
+  for(let i = glints.length - 1; i >= 0; i--){
+    const g = glints[i]; g.t += dt; g.x += g.vx * dt;
+    const k = g.t / g.dur;
+    if(k >= 1){ glints.splice(i, 1); continue; }
+    sctx.globalAlpha = Math.sin(Math.PI * k) ** 2 * .75;
+    sctx.drawImage(GLINT, g.x - g.w / 2, g.y - g.w / 16, g.w, g.w / 8);
+  }
+  sctx.globalAlpha = 1; sctx.globalCompositeOperation = 'source-over';
+}
+
+// 背景图全部解码完再淡入，封面文字的入场动画才不会卡
+const artReady = Promise.all([...document.querySelectorAll('#scene img')].map(im => im.decode ? im.decode().catch(()=>{}) : Promise.resolve()));
+artReady.then(() => {
+  $('#scene').classList.add('ready');
+  requestAnimationFrame(() => { document.body.classList.add('art-on'); syncScene(); });   // 背景图上的文字分段浮现
+});
+$('#bgClean').addEventListener('error', () => toast('背景图没找到：请确认 bg 文件夹和 index.html 放在同一个文件夹里', 8000));
+requestAnimationFrame(loop);
+
+/* ---------- 和导播台联动 ---------- */
+function setBlack(on){ document.body.classList.toggle('black', on); pub(); }
+// 大屏现在的状态（发给导播台和导播台里的预览小画面）
+function snapshot(){
+  const v = currentVideo;
+  return {
+    cur, standby: STANDBY, black: document.body.classList.contains('black'), fs: !!document.fullscreenElement,
+    reveal: document.body.classList.contains('reveal-on'), shown: shownN, win: WIN, since: segStart,
+    video: v ? { src: v.getAttribute('src'), playing: !v.paused && !v.ended, t: v.currentTime || 0, dur: isFinite(v.duration) ? v.duration : 0, ktv: v.ktv || null } : null,
+    ktvEnds, ktvNext: ktvNextSong, ytErr,
+    music: audio ? { src: audioOwner.audio, title: audioOwner.title || '', playing: !audio.paused, ended: audio.ended,
+                     t: audio.currentTime || 0, dur: isFinite(audio.duration) ? audio.duration : 0 }
+         : audioMissing ? { src: audioMissing, missing: true } : null,
+  };
+}
+function sendState(){ if(bc && IS_SCREEN) bc.postMessage({ from:'screen', type:'state', s: snapshot() }); }
+function pub(){ if(!IS_SCREEN || !bc) return; clearTimeout(pubT); pubT = setTimeout(sendState, 0); }
+function setHasConsole(on){
+  hasConsole = on;
+  document.body.classList.toggle('has-console', on);
+  if(on){                                     // 接上导播台：大屏上的提示、面板全部收起
+    document.body.classList.remove('help-on', 'ov', 'win-on');
+    closeManual(); voice.stop(); $('#toast').classList.remove('show');
+  }
+}
+// 导播台发来的操作
+function runCmd(m){
+  const black = document.body.classList.contains('black');
+  switch(m.act){
+    case 'go':        go(+m.i); break;
+    case 'next':      black ? setBlack(false) : go(cur + 1); break;
+    case 'prev':      go(cur - 1); break;
+    case 'video':     playVideo(); break;
+    case 'videoStop': closeVideo(); break;
+    case 'videoSeek': if(currentVideo && isFinite(m.t)) currentVideo.currentTime = Math.max(0, m.t); break;
+    case 'music':     toggleMusic(); break;
+    case 'musicSeek': if(audio && isFinite(m.t)){ if(audio.ended && m.t < audio.duration) audio.pause(); audio.currentTime = Math.max(0, m.t); musicUI(); } break;
+    case 'black':     setBlack(m.on ?? !black); break;
+    case 'confetti':  burst(1); break;
+    case 'reveal':    setReveal(!!m.on); break;
+    case 'finish':    finishReveal(); break;
+    case 'add':       addWinner(m.name, !!m.silent); break;
+    case 'undo':      undoWinner(); break;
+    case 'remove':    removeWinner(m.prize, +m.idx); break;
+    case 'clearAll':  clearAllWinners(); break;
+    case 'ktvPlay':   if(m.song && m.song.yt) startYouTube(m.song);
+                      else if(m.song && m.song.src) startVideo(m.song.src, { ktv: { title: m.song.title || '', artist: m.song.artist || '', lyric: m.song.lyric || '' } }); break;
+    case 'ktvNext':   ktvNextSong = m.next || null; paintKtvChips(); break;
+  }
+  pub();
+}
+// 预览小画面：照着大屏的状态显示（视频静音同步播放）
+function mirrorVideo(sv){
+  if(!sv){
+    if(mv){ const v = mv; mv = null; player.classList.remove('on'); setTimeout(() => { if(v.load){ v.removeAttribute('src'); v.load(); } v.remove(); }, 650); setLyrics(''); paintKtvChips(); }
+    return;
+  }
+  if(sv.ktv && sv.ktv.yt){                              // YouTube 点歌：预览只放封面，不重复播放
+    if(!mv || mv.dataset.src !== sv.src){
+      if(mv) mv.remove();
+      mv = document.createElement('div'); mv.className = 'yt-mirror'; mv.dataset.src = sv.src; mv.ktv = sv.ktv;
+      mv.innerHTML = `<img src="https://i.ytimg.com/vi/${encodeURIComponent(sv.ktv.yt)}/hqdefault.jpg" alt=""><span>▶ YouTube</span>`;
+      player.replaceChildren(mv); player.classList.add('on'); setLyrics(''); paintKtvChips();
+    }
+    mv.classList.toggle('paused', !sv.playing);
+    return;
+  }
+  if(!mv || mv.dataset.src !== sv.src){
+    if(mv) mv.remove();
+    mv = document.createElement('video'); mv.muted = true; mv.playsInline = true; mv.preload = 'auto';
+    mv.src = sv.src; mv.dataset.src = sv.src;
+    player.replaceChildren(mv); player.classList.add('on');
+    mv.ktv = sv.ktv || null; setLyrics(sv.ktv && sv.ktv.lyric); paintKtvChips();
+  }
+  if(mv.readyState > 0 && Math.abs((mv.currentTime || 0) - sv.t) > 0.7) mv.currentTime = sv.t;
+  if(sv.playing && mv.paused) mv.play().catch(()=>{}); else if(!sv.playing && !mv.paused) mv.pause();
+}
+function applyState(s){
+  const want = Math.min(PROGRAM.length - 1, s.cur + OFFSET);
+  if(want !== cur) go(want, { quiet:true });
+  document.body.classList.toggle('black', OFFSET === 0 && s.black);
+  if(OFFSET === 0 && JSON.stringify(s.ktvNext || null) !== JSON.stringify(ktvNextSong)){ ktvNextSong = s.ktvNext || null; paintKtvChips(); }
+  if(OFFSET) return;                          // “下一个”预览：只显示那一页本来的样子
+  WIN = s.win || {};
+  if(isLot()){
+    const el = curSlide(), key = JSON.stringify([s.reveal, s.shown, WIN[PROGRAM[cur].prize] || []]);
+    if(el && key !== mirrorKey){
+      const from = el.classList.contains('reveal') ? shownN : 0;
+      mirrorKey = key;
+      el.classList.toggle('reveal', s.reveal);
+      shownN = s.reveal ? s.shown : 0;
+      if(s.reveal) renderWinners(shownN > from ? from : -1);
+      syncReveal();
+    }
+  }
+  mirrorVideo(s.video);
+}
+if(bc) bc.onmessage = ({ data: m }) => {
+  if(!m || typeof m !== 'object') return;
+  if(m.type === 'program' && m.from === 'console') applyProgram(m.list);   // 导播台现场调整了节目单
+  if(IS_SCREEN){
+    if(m.from === 'console'){ consoleSeen = Date.now(); if(!hasConsole) setHasConsole(true); }
+    if(m.type === 'hello') sendState();
+    else if(m.type === 'cmd' && m.from === 'console') runCmd(m);
+  } else if(m.from === 'screen'){
+    if(m.type === 'state') applyState(m.s);
+    else if(m.type === 'fx' && OFFSET === 0) burst(m.power);
+  }
+};
+document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('is-fs', !!document.fullscreenElement); pub(); });
+
+/* ---------- 启动 ---------- */
+buildOverview();
+if(IS_SCREEN){
+  const start = parseInt(location.hash.slice(1),10);
+  go(Number.isFinite(start) ? start-1 : 0, { quiet:true });
+  addEventListener('hashchange', ()=>{ const n = parseInt(location.hash.slice(1),10); if(Number.isFinite(n)) go(n-1); });
+  setInterval(() => {      // 导播台每秒打一次招呼；4 秒没消息就当它关了，大屏恢复成单独使用（键盘操作）
+    if(hasConsole && Date.now() - consoleSeen > 4000) setHasConsole(false);
+    if(hasConsole) sendState();
+  }, 500);
+  if(STANDBY) setHasConsole(true);
+  sendState();
+  if(!STANDBY) setTimeout(() => { if(!hasConsole) toast('<kbd>→</kbd>下一个　<kbd>←</kbd>上一个　<kbd>G</kbd>节目单　<kbd>F</kbd>全屏　<kbd>?</kbd>帮助', 5000); }, 1500);
+} else {
+  go(Math.min(PROGRAM.length - 1, OFFSET), { quiet:true });
+  if(bc) bc.postMessage({ from:'mirror', type:'hello' });
+}
+</script>
+</body>
+</html>
